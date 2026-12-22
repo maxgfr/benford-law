@@ -104,6 +104,7 @@ processBenfordLaw([0, 1, 2]);      // Error: Number must be positive and non-zer
 processBenfordLaw([NaN, 1, 2]);    // Error: Number must be finite
 processBenfordLaw([1, 2], -0.1);   // Error: Threshold must be between 0 and 1
 processBenfordLaw([1, 2], 1);      // Error: Threshold must be between 0 and 1
+processBenfordLaw([1, 2], 0.01, {}); // Error: Benford probabilities must add up to 1
 
 // ✅ These are valid:
 processBenfordLaw([1, 2, 3]);              // OK: positive integers
@@ -138,8 +139,8 @@ Analyzes a dataset to determine if it follows Benford's Law.
 
 **Parameters:**
 - `numbers` - Array of positive numbers to analyze
-- `threshold` - Maximum acceptable deviation from Benford's probabilities (default: 0.01 = 1%)
-- `benfordProbabilities` - Expected probabilities for each first digit (default: `log10(1 + 1/d)`)
+- `threshold` - Maximum acceptable deviation from Benford's probabilities, included (default: 0.01 = 1%)
+- `benfordProbabilities` - Expected probabilities for each first digit (default: `log10(1 + 1/d)`). They must add up to 1, give or take the rounding of a table (0.05). A digit left out has a probability of 0
 
 **Returns:**
 - `isFollowingBenfordLaw` - Boolean indicating if the dataset follows Benford's Law
@@ -149,7 +150,7 @@ Analyzes a dataset to determine if it follows Benford's Law.
 
 A digit that never appears is absent from these three objects. It is counted as 0 in `isFollowingBenfordLaw`, and `testBenfordLaw` lists it with a count of 0.
 
-**Throws:** Error if the array is empty, contains invalid numbers, or threshold is invalid
+**Throws:** Error if the array is empty, contains invalid or missing numbers, if the threshold is invalid, or if the expected probabilities are not numbers that add up to 1
 
 ### `testBenfordLaw(numbers: number[], digits?: 'first' | 'second' | 'firstTwo')`
 
@@ -163,7 +164,7 @@ Tests a dataset against Benford's Law with a chi-square test and the mean absolu
 - `digits` - `{ digit, count, probability, expected }` for every possible digit (1-9, 0-9 or 10-99)
 - `chiSquare` - Pearson's chi-square statistic, `Σ (observed - expected)² / expected` on the counts
 - `degreesOfFreedom` - Number of possible digits minus 1 (8, 9 or 89)
-- `pValue` - Probability of a chi-square at least this large if the data follows the law. A small value (commonly under 0.05) means that the data is unlikely to follow it. The relative error is below 1e-12 for a given chi-square
+- `pValue` - Probability of a chi-square at least this large if the data follows the law. A small value (commonly under 0.05) means that the data is unlikely to follow it. The relative error is below 1e-12 for a given chi-square, down to a p-value of 1e-300. Smaller ones lose digits, then become 0
 - `meanAbsoluteDeviation` - Mean of `|probability - expected|` over the possible digits
 - `conformity` - `meanAbsoluteDeviation` in the ranges published by Mark J. Nigrini (*Benford's Law*, Wiley, 2012), upper limits included:
 

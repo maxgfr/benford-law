@@ -73,6 +73,7 @@ describe('testBenfordLaw', () => {
   it.each([
     ['first', uniform(1, 9, 10), 36.15284636209622, 1.64641150130197e-5],
     ['first', uniform(1, 9, 100), 361.5284636209622, 3.129717968678409e-73],
+    ['first', uniform(1, 9, 380), 1373.8081617596563, 2.604853122379055e-291],
     ['first', [9], 20.854345326782834, 0.007544578437249096],
     ['second', uniform(10, 99, 1), 1.0667379134539954, 0.9992676777581146],
     ['second', uniform(10, 99, 20), 21.33475826907991, 0.011244179102102467],
@@ -86,6 +87,14 @@ describe('testBenfordLaw', () => {
       expect(relativeError(result.pValue, pValue)).toBeLessThan(1e-12);
     },
   );
+
+  it('should lose digits below 1e-307, as documented', () => {
+    // 1.38e-322, computed with 80 digits: a double only has multiples of 5e-324
+    const { pValue } = testBenfordLaw(uniform(1, 9, 420));
+    expect(Math.abs(pValue - 1.38e-322)).toBeLessThanOrEqual(
+      2 * Number.MIN_VALUE,
+    );
+  });
 
   it('should return a p-value of 0 when it is below the smallest double', () => {
     expect(testBenfordLaw(new Array(1000).fill(9)).pValue).toBe(0);

@@ -128,6 +128,65 @@ describe('benford', () => {
       expect(() => processBenfordLaw([1, 2, 3], NaN)).toThrow('Threshold must be between 0 and 1');
     });
 
+    it('should reject missing values', () => {
+      const numbers = Array.from({ length: 1000 }, (_, i) => 2 ** i);
+      expect(processBenfordLaw(numbers).isFollowingBenfordLaw).toBe(true);
+      delete numbers[5];
+      expect(() => processBenfordLaw(numbers)).toThrow('Number must be finite');
+      expect(() => processBenfordLaw(new Array(3))).toThrow('Number must be finite');
+    });
+
+    it('should accept a deviation equal to the threshold', () => {
+      // The only digit is 1, and log10(2) of them are expected
+      const deviation = 1 - Math.log10(2);
+      expect(processBenfordLaw([1], deviation).isFollowingBenfordLaw).toBe(true);
+      expect(processBenfordLaw([1], deviation - 1e-15).isFollowingBenfordLaw).toBe(false);
+      // The same limit for a digit that never appears
+      const expected = { 1: 0.75, 2: 0.25 };
+      expect(processBenfordLaw([1], 0.25, expected).isFollowingBenfordLaw).toBe(true);
+      expect(processBenfordLaw([1], 0.24, expected).isFollowingBenfordLaw).toBe(false);
+    });
+
+    it.each([
+      ['an empty one', {}],
+      ['an incomplete one', { 1: 0.5 }],
+      ['the table without its first digit', { 2: 0.176, 3: 0.125, 4: 0.097, 5: 0.079, 6: 0.067, 7: 0.058, 8: 0.051, 9: 0.046 }],
+      ['percentages', { 1: 50, 2: 50 }],
+    ])('should reject expected probabilities that do not add up to 1: %s', (_, expected) => {
+      expect(() => processBenfordLaw([1, 9], 0.01, expected)).toThrow(
+        'Benford probabilities must add up to 1',
+      );
+    });
+
+    it('should reject expected values that are not probabilities', () => {
+      [{ 1: NaN }, { 1: 1.5, 2: -0.5 }, { 1: '1' }, { 1: null }].forEach((expected) => {
+        expect(() =>
+          processBenfordLaw([1], 0.01, expected as Record<string, number>),
+        ).toThrow('Benford probabilities must be positive numbers or zero');
+      });
+    });
+
+    it('should accept the published tables, which are rounded', () => {
+      const numbers = Array.from({ length: 1000 }, (_, i) => 2 ** i);
+      [
+        [0.301, 0.176, 0.125, 0.097, 0.079, 0.067, 0.058, 0.051, 0.046],
+        [0.3, 0.18, 0.12, 0.1, 0.08, 0.07, 0.06, 0.05, 0.05],
+      ].forEach((table) => {
+        const expected = Object.fromEntries(table.map((value, i) => [i + 1, value]));
+        expect(processBenfordLaw(numbers, 0.01, expected).isFollowingBenfordLaw).toBe(true);
+      });
+    });
+
+    it('should not expect the digits left out of the distribution', () => {
+      const result = processBenfordLaw([1, 2, 9, 9], 0.1, { 1: 0.5, 2: 0.5 });
+      expect(result.isFollowingBenfordLaw).toBe(false);
+      expect(result.firstDigitAccuracies).toEqual({ 1: 0.25, 2: 0.25, 9: 0.5 });
+      // Digits 1 and 2 are close enough, not the 9s
+      const numbers = [...new Array(9).fill(1), ...new Array(9).fill(2), 9, 9];
+      expect(processBenfordLaw(numbers, 0.06, { 1: 0.5, 2: 0.5 }).isFollowingBenfordLaw).toBe(false);
+      expect(processBenfordLaw(numbers, 0.1, { 1: 0.5, 2: 0.5 }).isFollowingBenfordLaw).toBe(true);
+    });
+
     it('should compare with the exact Benford probabilities', () => {
       // log-spaced numbers over one decade follow the law exactly
       const length = 100000;

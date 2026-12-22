@@ -83,12 +83,33 @@ export const generateBenfordLawNumbers = (length: number): number[] => {
 };
 
 /**
+ * Rejects what is not a distribution: it would make any dataset conform, as only
+ * the digits it lists are compared
+ * @param probabilities - Expected probability of each first digit
+ * @throws Error if a value is not a probability or if they do not add up to 1
+ */
+const validateProbabilities = (probabilities: Record<string, number>): void => {
+  const values = Object.values(probabilities);
+  if (!values.every((value) => Number.isFinite(value) && value >= 0)) {
+    throw new Error('Benford probabilities must be positive numbers or zero');
+  }
+
+  // Published tables are rounded: nine digits can add up to 0.05 more or less
+  const total = values.reduce((sum, value) => sum + value, 0);
+  if (Math.abs(total - 1) > 0.05) {
+    throw new Error('Benford probabilities must add up to 1');
+  }
+};
+
+/**
  * Analyzes a dataset to determine if it follows Benford's Law
  * @param numbers - Array of positive numbers to analyze
- * @param threshold - Maximum acceptable deviation from Benford's probabilities (default: 0.01)
- * @param benfordProbabilities - Expected probabilities for each first digit (default: standard Benford)
+ * @param threshold - Maximum acceptable deviation from Benford's probabilities, included (default: 0.01)
+ * @param benfordProbabilities - Expected probabilities for each first digit, 0 for the
+ *   ones left out (default: standard Benford)
  * @returns Analysis results including whether the dataset follows Benford's Law
- * @throws Error if the array is empty or contains invalid numbers
+ * @throws Error if the array is empty or contains invalid numbers, or if the expected
+ *   probabilities do not add up to 1
  */
 export const processBenfordLaw = (
   numbers: number[],
@@ -109,8 +130,11 @@ export const processBenfordLaw = (
     throw new Error('Threshold must be between 0 and 1');
   }
 
-  // Extract first digits (will throw if any number is invalid)
-  const firstDigits = numbers.map(getFirstDigit);
+  validateProbabilities(benfordProbabilities);
+
+  // Extract first digits (will throw if any number is invalid). Unlike map(),
+  // Array.from() also visits the holes of a sparse array
+  const firstDigits = Array.from(numbers, (number) => getFirstDigit(number));
 
   // Count occurrences of each first digit
   // Use mutable approach within function scope for performance
@@ -130,21 +154,21 @@ export const processBenfordLaw = (
   // Calculate accuracy (deviation from Benford's law)
   const firstDigitAccuracies: Record<string, number> = {};
   for (const [digit, probability] of Object.entries(firstDigitProbabilities)) {
-    const benfordProbability = benfordProbabilities[digit];
-    if (benfordProbability !== undefined) {
-      firstDigitAccuracies[digit] = Math.abs(benfordProbability - probability);
-    }
+    // A digit that the expected distribution leaves out is not expected at all
+    const benfordProbability = benfordProbabilities[digit] ?? 0;
+    firstDigitAccuracies[digit] = Math.abs(benfordProbability - probability);
   }
 
-  // Check if dataset follows Benford's law
-  const isBenford = Object.entries(benfordProbabilities).every(
-    ([digit, probability]) => {
-      const firstDigitProbability = firstDigitProbabilities[digit];
-      // If a digit doesn't appear at all, probability is 0
-      const actualProbability = firstDigitProbability || 0;
-      return Math.abs(actualProbability - probability) < threshold;
-    },
-  );
+  // Check if dataset follows Benford's law: both the digits that appear and the
+  // expected ones that do not (their probability is 0)
+  const isBenford =
+    Object.values(firstDigitAccuracies).every(
+      (deviation) => deviation <= threshold,
+    ) &&
+    Object.entries(benfordProbabilities).every(
+      ([digit, probability]) =>
+        digit in firstDigitAccuracies || probability <= threshold,
+    );
 
   return {
     isFollowingBenfordLaw: isBenford,
