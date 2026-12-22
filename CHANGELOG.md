@@ -1,3 +1,10 @@
+## [1.2.1](https://github.com/maxgfr/benford-law/compare/v1.2.0...v1.2.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* reject missing values and incomplete expected probabilities ([f830982](https://github.com/maxgfr/benford-law/commit/f8309823e3239862866a744d879f9c494effae27))
+
 # [1.2.0](https://github.com/maxgfr/benford-law/compare/v1.1.2...v1.2.0) (2026-12-22)
 
 
