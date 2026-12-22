@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/[secure]/[secure]-law/compare/v1.1.2...v1.2.0) (2026-12-22)
+
+
+### Features
+
+* test the first and second digits with chi-square and MAD ([16171b5](https://github.com/[secure]/[secure]-law/commit/16171b52d4737cc41e11ea3dcf7075d59e22ea66))
+
 ## [1.1.2](https://github.com/[secure]/[secure]-law/compare/v1.1.1...v1.1.2) (2026-12-22)
 
 
