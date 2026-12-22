@@ -2,17 +2,10 @@
  * Benford's Law expected probabilities for first digits (1-9)
  * Source: log10(1 + 1/d) where d is the digit
  */
-const benfordProb: Record<string, number> = {
-  '1': 0.301,
-  '2': 0.176,
-  '3': 0.125,
-  '4': 0.097,
-  '5': 0.079,
-  '6': 0.067,
-  '7': 0.058,
-  '8': 0.051,
-  '9': 0.046,
-};
+const benfordProb: Record<string, number> = {};
+for (let digit = 1; digit <= 9; digit++) {
+  benfordProb[digit] = Math.log10(1 + 1 / digit);
+}
 
 /**
  * Range for generating Benford-distributed numbers

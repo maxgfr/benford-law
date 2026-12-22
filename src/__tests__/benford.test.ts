@@ -128,6 +128,15 @@ describe('benford', () => {
       expect(() => processBenfordLaw([1, 2, 3], NaN)).toThrow('Threshold must be between 0 and 1');
     });
 
+    it('should compare with the exact Benford probabilities', () => {
+      // log-spaced numbers over one decade follow the law exactly
+      const length = 100000;
+      const numbers = Array.from({ length }, (_, i) => 10 ** ((i + 0.5) / length));
+      const benfordLaw = processBenfordLaw(numbers, 0.0001);
+      expect(benfordLaw.isFollowingBenfordLaw).toBe(true);
+      expect(benfordLaw.firstDigitAccuracies['9']).toBeLessThan(0.0001);
+    });
+
     it('should handle decimal numbers correctly', () => {
       const numbers = [1.5, 2.7, 3.9, 4.1, 5.2];
       const benfordLaw = processBenfordLaw(numbers);

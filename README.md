@@ -56,15 +56,15 @@ console.log(result);
 //     '9': 2315
 //   },
 //   firstDigitAccuracies: {
-//     '1': 0.0019199999999999773,
-//     '2': 0.0009399999999999964,
-//     '3': 0.0005000000000000004,
-//     '4': 0.0004200000000000037,
-//     '5': 0.0002999999999999947,
-//     '6': 0.00011999999999999511,
-//     '7': 0.000900000000000005,
-//     '8': 0.0002400000000000041,
-//     '9': 0.00030000000000000165
+//     '1': 0.0019499956639811855,
+//     '2': 0.0008487409443187488,
+//     '3': 0.0005612633917000676,
+//     '4': 0.0005099869919435868,
+//     '5': 0.00011875395237517794,
+//     '6': 0.00017321036938677814,
+//     '7': 0.0008919469776867348,
+//     '8': 8.747755261871021e-05,
+//     '9': 0.0005425094393248578
 //   }
 // }
 ```
@@ -120,7 +120,7 @@ Analyzes a dataset to determine if it follows Benford's Law.
 **Parameters:**
 - `numbers` - Array of positive numbers to analyze
 - `threshold` - Maximum acceptable deviation from Benford's probabilities (default: 0.01 = 1%)
-- `benfordProbabilities` - Expected probabilities for each first digit (default: standard Benford distribution)
+- `benfordProbabilities` - Expected probabilities for each first digit (default: `log10(1 + 1/d)`)
 
 **Returns:**
 - `isFollowingBenfordLaw` - Boolean indicating if the dataset follows Benford's Law
