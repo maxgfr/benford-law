@@ -1,17 +1,17 @@
-# [1.2.0](https://github.com/[secure]/[secure]-law/compare/v1.1.2...v1.2.0) (2026-12-22)
+# [1.2.0](https://github.com/maxgfr/benford-law/compare/v1.1.2...v1.2.0) (2026-12-22)
 
 
 ### Features
 
-* test the first and second digits with chi-square and MAD ([16171b5](https://github.com/[secure]/[secure]-law/commit/16171b52d4737cc41e11ea3dcf7075d59e22ea66))
+* test the first and second digits with chi-square and MAD ([16171b5](https://github.com/maxgfr/benford-law/commit/16171b52d4737cc41e11ea3dcf7075d59e22ea66))
 
-## [1.1.2](https://github.com/[secure]/[secure]-law/compare/v1.1.1...v1.1.2) (2026-12-22)
+## [1.1.2](https://github.com/maxgfr/benford-law/compare/v1.1.1...v1.1.2) (2026-12-22)
 
 
 ### Bug Fixes
 
-* compare with the exact Benford probabilities ([84bb893](https://github.com/[secure]/[secure]-law/commit/84bb893c9fe781adb22c789470b5d7030882d947))
-* read the first digit of numbers below 1 correctly ([9711b0e](https://github.com/[secure]/[secure]-law/commit/9711b0e2544593b7bad24a23a00eafd435bf4ff4))
+* compare with the exact Benford probabilities ([84bb893](https://github.com/maxgfr/benford-law/commit/84bb893c9fe781adb22c789470b5d7030882d947))
+* read the first digit of numbers below 1 correctly ([9711b0e](https://github.com/maxgfr/benford-law/commit/9711b0e2544593b7bad24a23a00eafd435bf4ff4))
 
 ## [1.0.1](https://github.com/maxgfr/benford-law/compare/v1.0.0...v1.0.1) (2022-12-04)
 
