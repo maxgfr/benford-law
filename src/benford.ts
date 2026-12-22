@@ -39,16 +39,8 @@ const getFirstDigit = (number: number): number => {
     throw new Error('Number must be positive and non-zero');
   }
 
-  // Convert to string and remove decimal point to get first significant digit
-  const absNumber = Math.abs(number);
-  const normalized = absNumber >= 1 ? absNumber : absNumber * Math.pow(10, Math.ceil(-Math.log10(absNumber)));
-  const firstDigit = parseInt(normalized.toString()[0], 10);
-
-  if (firstDigit < 1 || firstDigit > 9) {
-    throw new Error('Invalid first digit extracted');
-  }
-
-  return firstDigit;
+  // Scientific notation always starts with the first significant digit
+  return parseInt(number.toExponential()[0], 10);
 };
 
 /**
@@ -97,7 +89,7 @@ export const processBenfordLaw = (
     throw new Error('Numbers array must be non-empty');
   }
 
-  if (threshold <= 0 || threshold >= 1) {
+  if (!(threshold > 0 && threshold < 1)) {
     throw new Error('Threshold must be between 0 and 1');
   }
 

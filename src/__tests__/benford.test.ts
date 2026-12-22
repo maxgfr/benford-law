@@ -124,6 +124,10 @@ describe('benford', () => {
       expect(() => processBenfordLaw([1, 2, 3], -0.1)).toThrow('Threshold must be between 0 and 1');
     });
 
+    it('should throw error for invalid threshold (NaN)', () => {
+      expect(() => processBenfordLaw([1, 2, 3], NaN)).toThrow('Threshold must be between 0 and 1');
+    });
+
     it('should handle decimal numbers correctly', () => {
       const numbers = [1.5, 2.7, 3.9, 4.1, 5.2];
       const benfordLaw = processBenfordLaw(numbers);
@@ -147,6 +151,22 @@ describe('benford', () => {
         '7': 1,
         '9': 1,
       });
+    });
+
+    it('should read the first significant digit of any positive number', () => {
+      const numbers = [];
+      for (let exponent = -307; exponent <= 307; exponent++) {
+        for (let digit = 1; digit <= 9; digit++) {
+          numbers.push({ number: Number(`${digit}e${exponent}`), digit });
+        }
+      }
+      numbers.push({ number: Number.MIN_VALUE, digit: 5 }); // 5e-324
+
+      const misread = numbers.filter(
+        ({ number, digit }) =>
+          processBenfordLaw([number]).firstDigitCounts[digit] !== 1,
+      );
+      expect(misread).toEqual([]);
     });
 
     it('should handle large numbers', () => {
