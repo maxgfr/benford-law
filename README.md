@@ -69,6 +69,25 @@ console.log(result);
 // }
 ```
 
+### Statistical test
+
+`processBenfordLaw` compares each digit with a threshold. `testBenfordLaw` runs the usual statistical measures instead, on the first digit, the second digit or the first two digits:
+
+```ts
+import { testBenfordLaw } from 'benford-law';
+
+const powersOfTwo = Array.from({ length: 1000 }, (_, n) => 2 ** n);
+const { pValue, meanAbsoluteDeviation, conformity } = testBenfordLaw(powersOfTwo);
+
+console.log(pValue.toFixed(4)); // 1.0000
+console.log(meanAbsoluteDeviation.toFixed(4)); // 0.0007
+console.log(conformity); // close
+
+// Every possible digit is listed, even if it never appears
+console.log(testBenfordLaw([1, 1, 2]).digits[8]);
+// { digit: 9, count: 0, probability: 0, expected: 0.04575749056067514 }
+```
+
 ## Error Handling
 
 The library includes comprehensive input validation:
@@ -128,4 +147,33 @@ Analyzes a dataset to determine if it follows Benford's Law.
 - `firstDigitProbabilities` - Calculated probability for each first digit
 - `firstDigitAccuracies` - Absolute deviation from expected Benford probabilities
 
+A digit that never appears is absent from these three objects. It is counted as 0 in `isFollowingBenfordLaw`, and `testBenfordLaw` lists it with a count of 0.
+
 **Throws:** Error if the array is empty, contains invalid numbers, or threshold is invalid
+
+### `testBenfordLaw(numbers: number[], digits?: 'first' | 'second' | 'firstTwo')`
+
+Tests a dataset against Benford's Law with a chi-square test and the mean absolute deviation.
+
+**Parameters:**
+- `numbers` - Array of positive numbers to analyze
+- `digits` - Digits to test (default: `'first'`). Missing digits are zeros: the second digit of 7 is 0, as in 7.0
+
+**Returns:**
+- `digits` - `{ digit, count, probability, expected }` for every possible digit (1-9, 0-9 or 10-99)
+- `chiSquare` - Pearson's chi-square statistic, `Σ (observed - expected)² / expected` on the counts
+- `degreesOfFreedom` - Number of possible digits minus 1 (8, 9 or 89)
+- `pValue` - Probability of a chi-square at least this large if the data follows the law. A small value (commonly under 0.05) means that the data is unlikely to follow it. The relative error is below 1e-12 for a given chi-square
+- `meanAbsoluteDeviation` - Mean of `|probability - expected|` over the possible digits
+- `conformity` - `meanAbsoluteDeviation` in the ranges published by Mark J. Nigrini (*Benford's Law*, Wiley, 2012), upper limits included:
+
+| `conformity` | `first` | `second` | `firstTwo` |
+|---|---|---|---|
+| `close` | up to 0.006 | up to 0.008 | up to 0.0012 |
+| `acceptable` | up to 0.012 | up to 0.010 | up to 0.0018 |
+| `marginal` | up to 0.015 | up to 0.012 | up to 0.0022 |
+| `nonconforming` | above | above | above |
+
+**Which one to read:** the chi-square test needs at least 5 expected numbers per digit to be valid, which is about 110 numbers for `first`, 60 for `second` and 1150 for `firstTwo`. With very many numbers it rejects even tiny deviations. The mean absolute deviation has the opposite limits: it does not depend on the size of the dataset, but it is high by chance alone on a small one.
+
+**Throws:** Error if the array is empty, contains invalid numbers, or `digits` is unknown
