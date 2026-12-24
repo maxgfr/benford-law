@@ -1,3 +1,10 @@
+## [1.2.2](https://github.com/maxgfr/benford-law/compare/v1.2.1...v1.2.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* accept a deviation equal to the threshold despite rounding ([8aad808](https://github.com/maxgfr/benford-law/commit/8aad8086f39d37c8167f50a405cb3295a4c72c2b))
+
 ## [1.2.1](https://github.com/maxgfr/benford-law/compare/v1.2.0...v1.2.1) (2026-12-22)
 
 
