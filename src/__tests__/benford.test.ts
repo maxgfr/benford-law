@@ -147,6 +147,16 @@ describe('benford', () => {
       expect(processBenfordLaw([1], 0.24, expected).isFollowingBenfordLaw).toBe(false);
     });
 
+    it('should accept a deviation of exactly 1% with the published table', () => {
+      const table = { 1: 0.301, 2: 0.176, 3: 0.125, 4: 0.097, 5: 0.079, 6: 0.067, 7: 0.058, 8: 0.051, 9: 0.046 };
+      // Out of 1000 numbers, 311 start with 1: that is 0.301 + 0.01
+      const dataset = (counts: number[]) => counts.flatMap((count, i) => new Array(count).fill(i + 1));
+      const atTheLimit = processBenfordLaw(dataset([311, 176, 125, 97, 79, 67, 58, 51, 36]), 0.01, table);
+      expect(atTheLimit.isFollowingBenfordLaw).toBe(true);
+      const above = processBenfordLaw(dataset([312, 175, 125, 97, 79, 67, 58, 51, 36]), 0.01, table);
+      expect(above.isFollowingBenfordLaw).toBe(false);
+    });
+
     it.each([
       ['an empty one', {}],
       ['an incomplete one', { 1: 0.5 }],

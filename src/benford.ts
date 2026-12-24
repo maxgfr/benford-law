@@ -160,10 +160,11 @@ export const processBenfordLaw = (
   }
 
   // Check if dataset follows Benford's law: both the digits that appear and the
-  // expected ones that do not (their probability is 0)
+  // expected ones that do not (their probability is 0). The subtraction rounds:
+  // 0.311 - 0.301 is a hair more than 0.01
   const isBenford =
     Object.values(firstDigitAccuracies).every(
-      (deviation) => deviation <= threshold,
+      (deviation) => deviation <= threshold + Number.EPSILON,
     ) &&
     Object.entries(benfordProbabilities).every(
       ([digit, probability]) =>
